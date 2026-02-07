@@ -1,0 +1,27 @@
+{
+  "name": "GIRO · Guía Integral de Obesidad",
+  "short_name": "GIRO",
+  "description": "Herramienta clínica para el manejo integral de la obesidad basada en la Guía GIRO 2ª Edición (SEEDO, 2024)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F5F0",
+  "theme_color": "#1B4D3E",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["medical", "health"],
+  "lang": "es",
+  "dir": "ltr"
+}

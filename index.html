@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>GIRO · Guía Integral de Obesidad</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B4D3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GIRO">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="description" content="Herramienta clínica para el manejo integral de la obesidad basada en la Guía GIRO 2ª Edición (SEEDO, 2024)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F6F5F0;
+  --card: #FFFFFF;
+  --primary: #1B4D3E;
+  --primary-light: #2A7A5F;
+  --primary-pale: #E8F0EC;
+  --accent: #D4956A;
+  --accent-light: #F5E6D8;
+  --text: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --text-light: #999;
+  --border: #E8E6E0;
+  --danger: #C44536;
+  --danger-light: #FCEAE8;
+  --warning: #D4956A;
+  --warning-light: #FFF3E8;
+  --success: #2A7A5F;
+  --success-light: #E8F5EE;
+  --info: #3B6FA0;
+  --info-light: #E8F0FA;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --nav-height: 72px;
+  --header-height: 56px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== HEADER ===== */
+.app-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--header-height);
+  background: rgba(246,245,240,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+.app-header .logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+}
+.app-header .logo span { color: var(--accent); }
+.header-subtitle {
+  font-size: 10px; color: var(--text-secondary);
+  letter-spacing: 1.5px; text-transform: uppercase; font-weight: 500;
+}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-height);
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: stretch;
+  padding-bottom: env(safe-area-inset-bottom, 8px);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px;
+  border: none; background: none; cursor: pointer;
+  color: var(--text-light); font-size: 10px; font-weight: 500;
+  font-family: inherit; transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+.nav-item.active { color: var(--primary); }
+.nav-item svg { width: 22px; height: 22px; transition: transform 0.2s; }
+.nav-item.active svg { transform: scale(1.1); }
+.nav-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--primary); opacity: 0; transition: opacity 0.2s;
+  margin-top: 1px;
+}
+.nav-item.active .nav-dot { opacity: 1; }
+
+/* ===== PAGES ===== */
+.page {
+  display: none; padding: calc(var(--header-height) + 16px) 16px calc(var(--nav-height) + 16px);
+  min-height: 100dvh;
+  animation: fadeIn 0.3s ease;
+}
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+.card-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.card-icon {
+  width: 38px; height: 38px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.card-title { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; }
+.card-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ===== SECTION HEADERS ===== */
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 600;
+  color: var(--primary); margin: 20px 0 12px;
+  letter-spacing: -0.3px;
+}
+.section-desc {
+  font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+/* ===== FORM ELEMENTS ===== */
+.input-group { margin-bottom: 14px; }
+.input-label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--text-secondary); margin-bottom: 6px;
+  letter-spacing: 0.3px; text-transform: uppercase;
+}
+.input-field {
+  width: 100%; padding: 12px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-family: inherit; font-size: 16px; color: var(--text);
+  background: var(--bg); transition: all 0.2s;
+  -webkit-appearance: none;
+}
+.input-field:focus {
+  outline: none; border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(27,77,62,0.1);
+}
+.input-row { display: flex; gap: 10px; }
+.input-row > .input-group { flex: 1; }
+.input-hint { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+select.input-field {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236B6B6B' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 24px; border-radius: var(--radius-sm);
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  border: none; cursor: pointer; transition: all 0.2s;
+  width: 100%; letter-spacing: 0.2px;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:active { background: var(--primary-light); transform: scale(0.98); }
+.btn-secondary { background: var(--primary-pale); color: var(--primary); }
+.btn-secondary:active { transform: scale(0.98); }
+.btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-sm { padding: 8px 16px; font-size: 13px; width: auto; }
+
+/* ===== TAGS & BADGES ===== */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.2px;
+}
+.tag-green { background: var(--success-light); color: var(--success); }
+.tag-orange { background: var(--warning-light); color: #B07840; }
+.tag-red { background: var(--danger-light); color: var(--danger); }
+.tag-blue { background: var(--info-light); color: var(--info); }
+
+/* ===== RESULT BOXES ===== */
+.result-box {
+  padding: 16px; border-radius: var(--radius-sm);
+  margin-top: 14px; border-left: 4px solid;
+}
+.result-box.green { background: var(--success-light); border-color: var(--success); }
+.result-box.orange { background: var(--warning-light); border-color: var(--accent); }
+.result-box.red { background: var(--danger-light); border-color: var(--danger); }
+.result-box.blue { background: var(--info-light); border-color: var(--info); }
+.result-value { font-size: 28px; font-weight: 700; line-height: 1; }
+.result-label { font-size: 13px; font-weight: 500; margin-top: 4px; }
+.result-detail { font-size: 12px; color: var(--text-secondary); margin-top: 8px; line-height: 1.5; }
+
+/* ===== TOGGLE BUTTONS ===== */
+.toggle-group { display: flex; gap: 0; margin-bottom: 14px; }
+.toggle-btn {
+  flex: 1; padding: 10px; border: 1.5px solid var(--border);
+  background: var(--bg); font-family: inherit; font-size: 13px;
+  font-weight: 500; color: var(--text-secondary); cursor: pointer;
+  transition: all 0.2s;
+}
+.toggle-btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.toggle-btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.toggle-btn:not(:first-child) { border-left: 0; }
+.toggle-btn.active {
+  background: var(--primary); color: #fff;
+  border-color: var(--primary);
+}
+.toggle-btn.active + .toggle-btn { border-left-color: var(--primary); }
+
+/* ===== CHECKLIST ===== */
+.check-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+  cursor: pointer; user-select: none;
+}
+.check-item:last-child { border-bottom: none; }
+.check-box {
+  width: 22px; height: 22px; border-radius: 6px;
+  border: 2px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.check-item.checked .check-box {
+  background: var(--primary); border-color: var(--primary);
+}
+.check-item.checked .check-box::after {
+  content: '✓'; color: #fff; font-size: 13px; font-weight: 700;
+}
+.check-text { font-size: 14px; line-height: 1.4; }
+.check-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ===== EXPANDABLE ===== */
+.expand-trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; cursor: pointer; border-bottom: 1px solid var(--border);
+}
+.expand-trigger:last-of-type { border-bottom: none; }
+.expand-arrow { transition: transform 0.3s; font-size: 12px; color: var(--text-light); }
+.expand-trigger.open .expand-arrow { transform: rotate(180deg); }
+.expand-content {
+  display: none; padding: 0 0 14px;
+  font-size: 13px; line-height: 1.6; color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.expand-content.open { display: block; animation: fadeIn 0.3s ease; }
+
+/* ===== STEPPER ===== */
+.stepper { display: flex; align-items: center; margin-bottom: 20px; padding: 0 8px; }
+.step-circle {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+  background: var(--border); color: var(--text-light);
+  transition: all 0.3s;
+}
+.step-circle.active { background: var(--primary); color: #fff; }
+.step-circle.done { background: var(--success-light); color: var(--success); }
+.step-line { flex: 1; height: 2px; background: var(--border); margin: 0 4px; }
+.step-line.done { background: var(--success); }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin: 8px 0; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+
+/* ===== QUICK ACTIONS GRID ===== */
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.quick-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+  cursor: pointer; transition: all 0.2s; text-align: left;
+}
+.quick-card:active { transform: scale(0.97); box-shadow: var(--shadow); }
+.quick-card .icon {
+  width: 40px; height: 40px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 10px;
+}
+.quick-card .label { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.quick-card .desc { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+
+/* ===== PILL NAV ===== */
+.pill-nav {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+  margin-bottom: 16px; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.pill-nav::-webkit-scrollbar { display: none; }
+.pill {
+  padding: 8px 16px; border-radius: 20px; white-space: nowrap;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--card);
+  color: var(--text-secondary); transition: all 0.2s;
+  font-family: inherit;
+}
+.pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* ===== ALERT ===== */
+.alert-box {
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  font-size: 13px; line-height: 1.5; display: flex; gap: 10px;
+  align-items: flex-start; margin-bottom: 12px;
+}
+.alert-box.info { background: var(--info-light); color: var(--info); }
+.alert-box.warning { background: var(--warning-light); color: #8B5E30; }
+.alert-box.danger { background: var(--danger-light); color: var(--danger); }
+.alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* ===== TABLE ===== */
+.data-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+.data-table th {
+  text-align: left; padding: 8px 10px;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-light); font-weight: 600;
+  border-bottom: 2px solid var(--border);
+}
+.data-table td {
+  padding: 10px; font-size: 13px; border-bottom: 1px solid var(--border);
+  vertical-align: top; line-height: 1.4;
+}
+.data-table tr:last-child td { border-bottom: none; }
+
+/* ===== MODAL / OVERLAY ===== */
+.modal-overlay {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5); z-index: 200;
+  align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+  background: var(--card); border-radius: var(--radius) var(--radius) 0 0;
+  width: 100%; max-height: 85vh; overflow-y: auto;
+  padding: 24px 20px calc(env(safe-area-inset-bottom, 20px) + 20px);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle {
+  width: 36px; height: 4px; background: var(--border);
+  border-radius: 2px; margin: 0 auto 20px;
+}
+
+/* ===== HERO CARD ===== */
+.hero-card {
+  background: linear-gradient(135deg, var(--primary) 0%, #245E4A 100%);
+  color: #fff; border-radius: var(--radius); padding: 24px 20px;
+  margin-bottom: 16px; position: relative; overflow: hidden;
+}
+.hero-card::after {
+  content: ''; position: absolute; top: -30%; right: -20%;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+.hero-card h2 {
+  font-family: 'Playfair Display', serif; font-size: 22px;
+  font-weight: 600; margin-bottom: 6px; position: relative; z-index: 1;
+}
+.hero-card p {
+  font-size: 13px; opacity: 0.8; line-height: 1.5;
+  position: relative; z-index: 1;
+}
+
+/* ===== TABS INSIDE CARDS ===== */
+.inner-tabs { display: flex; gap: 0; margin: -20px -20px 16px; border-bottom: 1px solid var(--border); }
+.inner-tab {
+  flex: 1; padding: 12px; text-align: center;
+  font-size: 12px; font-weight: 600; color: var(--text-light);
+  border: none; background: none; cursor: pointer;
+  border-bottom: 2px solid transparent; transition: all 0.2s;
+  font-family: inherit; letter-spacing: 0.3px; text-transform: uppercase;
+}
+.inner-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ===== EOSS VISUAL ===== */
+.eoss-stages { display: flex; gap: 6px; margin: 12px 0; }
+.eoss-stage {
+  flex: 1; padding: 10px 6px; border-radius: var(--radius-xs);
+  text-align: center; cursor: pointer; transition: all 0.2s;
+  border: 2px solid transparent;
+}
+.eoss-stage.selected { border-color: var(--text); transform: scale(1.05); }
+.eoss-num { font-size: 20px; font-weight: 700; }
+.eoss-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; font-weight: 600; }
+
+/* ===== DRUG CARD ===== */
+.drug-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 10px;
+  transition: all 0.2s;
+}
+.drug-card.recommended { border-color: var(--primary); border-width: 2px; }
+.drug-name { font-size: 16px; font-weight: 700; color: var(--primary); }
+.drug-generic { font-size: 12px; color: var(--text-secondary); }
+.drug-detail { font-size: 13px; color: var(--text-secondary); margin-top: 8px; line-height: 1.5; }
+.drug-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+/* ===== ALGORITHM FLOW ===== */
+.flow-step {
+  position: relative; padding-left: 32px; margin-bottom: 16px;
+}
+.flow-step::before {
+  content: ''; position: absolute; left: 10px; top: 28px; bottom: -16px;
+  width: 2px; background: var(--border);
+}
+.flow-step:last-child::before { display: none; }
+.flow-dot {
+  position: absolute; left: 0; top: 4px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--primary-pale); border: 2px solid var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: var(--primary);
+}
+.flow-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.flow-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+/* ===== UTILITY ===== */
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-16 { margin-bottom: 16px; }
+.text-center { text-align: center; }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 11px; }
+.text-muted { color: var(--text-secondary); }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.hidden { display: none !important; }
+.fw-600 { font-weight: 600; }
+.lh-relaxed { line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="app-header">
+  <div>
+    <div class="logo">GIRO<span>.</span></div>
+    <div class="header-subtitle">Guía Integral Obesidad</div>
+  </div>
+  <div style="text-align:right">
+    <div style="font-size:11px;color:var(--text-secondary);font-weight:500;">SEEDO · 2ª Ed.</div>
+    <div style="font-size:10px;color:var(--text-light);">38 Sociedades Científicas</div>
+  </div>
+</header>
+
+<!-- ============================================ -->
+<!-- PAGE: HOME -->
+<!-- ============================================ -->
+<div id="page-home" class="page active">
+  <div class="hero-card">
+    <h2>Manejo integral de la obesidad</h2>
+    <p>Herramientas clínicas basadas en la Guía GIRO 2ª edición · 144 recomendaciones con evidencia</p>
+  </div>
+
+  <div class="quick-grid">
+    <div class="quick-card" onclick="goTo('dx')">
+      <div class="icon" style="background:var(--primary-pale);">📐</div>
+      <div class="label">Diagnóstico</div>
+      <div class="desc">IMC, CC, WtHR, composición corporal y estadificación EOSS</div>
+    </div>
+    <div class="quick-card" onclick="goTo('tx')">
+      <div class="icon" style="background:var(--accent-light);">💊</div>
+      <div class="label">Tratamiento</div>
+      <div class="desc">Algoritmo terapéutico y farmacoterapia</div>
+    </div>
+    <div class="quick-card" onclick="goTo('comorbid')">
+      <div class="icon" style="background:var(--info-light);">🔍</div>
+      <div class="label">Comorbilidades</div>
+      <div class="desc">Screening y manejo de patología asociada</div>
+    </div>
+    <div class="quick-card" onclick="goTo('special')">
+      <div class="icon" style="background:var(--danger-light);">👥</div>
+      <div class="label">Pob. Especiales</div>
+      <div class="desc">Embarazo, adolescentes, ancianos, post-bariátrica</div>
+    </div>
+  </div>
+
+  <div class="section-title">Recordatorio clínico</div>
+
+  <div class="alert-box info">
+    <span class="alert-icon">ℹ️</span>
+    <div><strong>Estrategia 5As:</strong> Ask (pedir permiso) → Assess (evaluar riesgo) → Advise (informar opciones) → Agree (acordar objetivos) → Assist (facilitar acceso)</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:var(--warning-light);">⚠️</div>
+      <div>
+        <div class="card-title">Lenguaje centrado en la persona</div>
+        <div class="card-subtitle">Rec. 1 · Grado de evidencia: fuerte</div>
+      </div>
+    </div>
+    <div class="text-sm text-muted lh-relaxed">
+      Usar <strong>"persona con obesidad"</strong>, nunca "obeso/a". La obesidad es una enfermedad crónica multifactorial, no un fallo moral ni falta de voluntad. Evitar estigma en toda la comunicación clínica.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:var(--success-light);">🎯</div>
+      <div>
+        <div class="card-title">Objetivos realistas</div>
+        <div class="card-subtitle">Consenso GIRO 2025</div>
+      </div>
+    </div>
+    <div class="text-sm text-muted lh-relaxed">
+      Pérdida del <strong>5-15% del peso</strong> a 6-12 meses con mantenimiento a largo plazo. Enfoque en <strong>mejora funcional y metabólica</strong>, no solo peso. La decisión terapéutica debe ser compartida con el paciente.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="text-xs text-muted text-center" style="padding:4px 0">
+      Prevalencia obesidad en España: <strong>23,8% adultos</strong> (1 de cada 4)<br>
+      30% niños y adolescentes · Enfermedad crónica multifactorial
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- PAGE: DIAGNÓSTICO -->
+<!-- ============================================ -->
+<div id="page-dx" class="page">
+  <div class="section-title">Evaluación diagnóstica</div>
+  <div class="section-desc">Cálculo antropométrico, composición corporal y estadificación funcional según GIRO 2ª edición.</div>
+
+  <div class="pill-nav">
+    <button class="pill active" onclick="showDxTab('calc')">Calculadora</button>
+    <button class="pill" onclick="showDxTab('eoss')">EOSS</button>
+    <button class="pill" onclick="showDxTab('criteria')">Criterios Dx</button>
+    <button class="pill" onclick="showDxTab('eval')">Evaluación</button>
+  </div>
+
+  <!-- TAB: Calculadora -->
+  <div id="dx-calc" class="dx-tab">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--primary-pale);">📐</div>
+        <div>
+          <div class="card-title">Calculadora antropométrica</div>
+          <div class="card-subtitle">IMC + Circunferencia cintura + Índice cintura-talla</div>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <label class="input-label">Sexo</label>
+          <div class="toggle-group">
+            <button class="toggle-btn active" onclick="setSex(this,'M')">♂ Hombre</button>
+            <button class="toggle-btn" onclick="setSex(this,'F')">♀ Mujer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <label class="input-label">Peso (kg)</label>
+          <input type="number" class="input-field" id="dx-peso" placeholder="ej: 95" inputmode="decimal">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Talla (cm)</label>
+          <input type="number" class="input-field" id="dx-talla" placeholder="ej: 172" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <label class="input-label">Cintura (cm)</label>
+          <input type="number" class="input-field" id="dx-cintura" placeholder="ej: 102" inputmode="decimal">
+          <div class="input-hint">Punto medio entre cresta ilíaca y última costilla</div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Edad (años)</label>
+          <input type="number" class="input-field" id="dx-edad" placeholder="ej: 52" inputmode="numeric">
+        </div>
+      </div>
+
+      <button class="btn btn-primary mt-8" onclick="calcDx()">
+        Calcular evaluación completa
+      </button>
+
+      <div id="dx-results" class="hidden">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+          <div id="res-imc" class="result-box blue">
+            <div class="result-value" id="val-imc">--</div>
+            <div class="result-label">IMC (kg/m²)</div>
+            <div class="result-detail" id="cat-imc"></div>
+          </div>
+          <div id="res-cc" class="result-box blue">
+            <div class="result-value" id="val-cc">--</div>
+            <div class="result-label">CC (cm)</div>
+            <div class="result-detail" id="cat-cc"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <div id="res-wthr" class="result-box blue">
+            <div class="result-value" id="val-wthr">--</div>
+            <div class="result-label">WtHR</div>
+            <div class="result-detail" id="cat-wthr"></div>
+          </div>
+          <div id="res-risk" class="result-box blue">
+            <div class="result-value" style="font-size:18px" id="val-risk">--</div>
+            <div class="result-label">Riesgo CV</div>
+            <div class="result-detail" id="cat-risk"></div>
+          </div>
+        </div>
+
+        <div id="dx-summary" class="card mt-12" style="background:var(--primary-pale);border-color:var(--primary);">
+          <div class="fw-600" style="color:var(--primary);margin-bottom:6px">📋 Resumen diagnóstico</div>
+          <div id="dx-summary-text" class="text-sm lh-relaxed" style="color:var(--primary)"></div>
+        </div>
+
+        <div id="dx-reco" class="card mt-8">
+          <div class="fw-600 mb-8">🎯 Recomendaciones GIRO</div>
+          <div id="dx-reco-text" class="text-sm text-muted lh-relaxed"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: EOSS -->
+  <div id="dx-eoss" class="dx-tab hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--accent-light);">📊</div>
+        <div>
+          <div class="card-title">Edmonton Obesity Staging System</div>
+          <div class="card-subtitle">Estadificación funcional más allá del IMC</div>
+        </div>
+      </div>
+
+      <div class="alert-box info mb-16">
+        <span class="alert-icon">💡</span>
+        <div>El EOSS evalúa el impacto funcional de la obesidad. Selecciona el estadio que mejor describe al paciente.</div>
+      </div>
+
+      <div class="eoss-stages">
+        <div class="eoss-stage" style="background:#E8F5EE" onclick="selectEOSS(0)">
+          <div class="eoss-num" style="color:#2A7A5F">0</div>
+          <div class="eoss-label">Sin riesgo</div>
+        </div>
+        <div class="eoss-stage" style="background:#EEF5E8" onclick="selectEOSS(1)">
+          <div class="eoss-num" style="color:#5E8B3E">1</div>
+          <div class="eoss-label">En riesgo</div>
+        </div>
+        <div class="eoss-stage" style="background:#FFF3E8" onclick="selectEOSS(2)">
+          <div class="eoss-num" style="color:#B07840">2</div>
+          <div class="eoss-label">Enfermedad</div>
+        </div>
+        <div class="eoss-stage" style="background:#FCEAE8" onclick="selectEOSS(3)">
+          <div class="eoss-num" style="color:#C44536">3</div>
+          <div class="eoss-label">Daño severo</div>
+        </div>
+        <div class="eoss-stage" style="background:#F0E0E0" onclick="selectEOSS(4)">
+          <div class="eoss-num" style="color:#8B2020">4</div>
+          <div class="eoss-label">Terminal</div>
+        </div>
+      </div>
+
+      <div id="eoss-detail" class="mt-12"></div>
+    </div>
+  </div>
+
+  <!-- TAB: Criterios -->
+  <div id="dx-criteria" class="dx-tab hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--success-light);">✅</div>
+        <div>
+          <div class="card-title">Criterios diagnósticos GIRO</div>
+          <div class="card-subtitle">Definición y umbrales según guía</div>
+        </div>
+      </div>
+
+      <div class="text-sm text-muted lh-relaxed mb-16">
+        La obesidad se define como <strong>enfermedad crónica multifactorial</strong> caracterizada por exceso y/o disfunción del tejido adiposo. El diagnóstico requiere evaluación integral:
+      </div>
+
+      <table class="data-table">
+        <tr><th>Parámetro</th><th>Normal</th><th>Riesgo</th><th>Obesidad</th></tr>
+        <tr>
+          <td><strong>IMC</strong><br><span class="text-xs text-muted">kg/m²</span></td>
+          <td>18.5-24.9</td>
+          <td>25-29.9</td>
+          <td>≥30</td>
+        </tr>
+        <tr>
+          <td><strong>CC ♂</strong><br><span class="text-xs text-muted">cm</span></td>
+          <td>&lt;94</td>
+          <td>94-101.9</td>
+          <td>≥102</td>
+        </tr>
+        <tr>
+          <td><strong>CC ♀</strong><br><span class="text-xs text-muted">cm</span></td>
+          <td>&lt;80</td>
+          <td>80-87.9</td>
+          <td>≥88</td>
+        </tr>
+        <tr>
+          <td><strong>WtHR</strong><br><span class="text-xs text-muted">cintura/talla</span></td>
+          <td>&lt;0.5</td>
+          <td>0.5-0.59</td>
+          <td>≥0.6</td>
+        </tr>
+      </table>
+
+      <div class="alert-box warning mt-16">
+        <span class="alert-icon">⚠️</span>
+        <div>El <strong>IMC tiene limitaciones</strong>: no distingue masa grasa vs. magra, no refleja distribución de grasa, varía con edad, sexo y etnia. Siempre complementar con CC, WtHR y composición corporal.</div>
+      </div>
+
+      <div class="mt-16">
+        <div class="fw-600 mb-8">Clasificación IMC (OMS/SEEDO)</div>
+        <table class="data-table">
+          <tr><th>IMC</th><th>Clasificación</th></tr>
+          <tr><td>&lt;18.5</td><td>Peso insuficiente</td></tr>
+          <tr><td>18.5-24.9</td><td>Normopeso</td></tr>
+          <tr><td>25.0-26.9</td><td>Sobrepeso grado I</td></tr>
+          <tr><td>27.0-29.9</td><td>Sobrepeso grado II (preobesidad)</td></tr>
+          <tr><td>30.0-34.9</td><td>Obesidad grado I</td></tr>
+          <tr><td>35.0-39.9</td><td>Obesidad grado II</td></tr>
+          <tr><td>40.0-49.9</td><td>Obesidad grado III (mórbida)</td></tr>
+          <tr><td>≥50</td><td>Obesidad grado IV (extrema)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Evaluación -->
+  <div id="dx-eval" class="dx-tab hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--info-light);">🔬</div>
+        <div>
+          <div class="card-title">Evaluación integral del paciente</div>
+          <div class="card-subtitle">Checklist según recomendaciones GIRO</div>
+        </div>
+      </div>
+
+      <div class="fw-600 mb-8" style="font-size:13px">Historia clínica dirigida</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Edad de inicio y evolución ponderal</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Intentos previos de pérdida de peso</div><div class="check-sub">Tratamientos, resultados, efecto rebote</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Factores desencadenantes / mantenedores</div><div class="check-sub">Estrés, fármacos, abandono tabaco, embarazo</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Fármacos que inducen ganancia ponderal</div><div class="check-sub">Antipsicóticos, antidepresivos, corticoides, insulina, sulfonilureas, betabloqueantes</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Encuesta dietética y patrón alimentario</div><div class="check-sub">TCA, atracones, ingesta emocional, nocturna</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Actividad física habitual</div><div class="check-sub">Tipo, frecuencia, duración, sedentarismo</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Patrón de sueño y cronotipo</div><div class="check-sub">Duración, calidad, apnea, turnicidad</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Evaluación psicológica / salud mental</div><div class="check-sub">Ansiedad, depresión, autoestima, motivación</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Antecedentes familiares de obesidad</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Comorbilidades asociadas</div><div class="check-sub">DM2, HTA, dislipemia, SAHS, MASLD, artrosis...</div></div></div>
+
+      <div class="fw-600 mt-16 mb-8" style="font-size:13px">Exploración y pruebas</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Antropometría completa (peso, talla, CC)</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Composición corporal (bioimpedancia/DEXA)</div><div class="check-sub">% grasa, masa magra, grasa visceral</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Tensión arterial</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Analítica: glucosa, HbA1c, perfil lipídico, función hepática, renal, tiroidea</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Índice FIB-4 (screening MASLD)</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Screening SAHS si sospecha clínica</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Estadificación EOSS</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- PAGE: TRATAMIENTO -->
+<!-- ============================================ -->
+<div id="page-tx" class="page">
+  <div class="section-title">Algoritmo terapéutico</div>
+  <div class="section-desc">Manejo escalonado según GIRO. Decisión compartida con el paciente.</div>
+
+  <div class="pill-nav">
+    <button class="pill active" onclick="showTxTab('algo')">Algoritmo</button>
+    <button class="pill" onclick="showTxTab('lifestyle')">Estilo de vida</button>
+    <button class="pill" onclick="showTxTab('surgery')">Cirugía</button>
+  </div>
+
+  <!-- TAB: Algoritmo -->
+  <div id="tx-algo" class="tx-tab">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--primary-pale);">🔄</div>
+        <div>
+          <div class="card-title">Decisión terapéutica escalonada</div>
+          <div class="card-subtitle">Basada en IMC, EOSS y comorbilidades</div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-dot">1</div>
+        <div class="flow-title">Todos los pacientes: Estilo de vida</div>
+        <div class="flow-desc">Intervención nutricional + ejercicio + terapia conductual. Base de todo tratamiento, en todos los grados y estadios.</div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-dot">2</div>
+        <div class="flow-title">IMC ≥27 + comorbilidad o IMC ≥30: Farmacoterapia</div>
+        <div class="flow-desc">Añadir tratamiento farmacológico si no se alcanzan objetivos a 3-6 meses con estilo de vida. Opciones: semaglutida, tirzepatida, liraglutida, orlistat.</div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-dot">3</div>
+        <div class="flow-title">IMC 30-39.9 sin respuesta: Endoscopia bariátrica</div>
+        <div class="flow-desc">Balón intragástrico, método POSE, método Apollo. Si fracaso de tratamiento médico o contraindicación quirúrgica.</div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-dot">4</div>
+        <div class="flow-title">IMC ≥40 o ≥35 + comorbilidad: Cirugía bariátrica</div>
+        <div class="flow-desc">Bypass gástrico, gastrectomía vertical, SADI-S/OAGB. Considerar en IMC ≥30 con DM2 mal controlada (cirugía metabólica).</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--warning-light);">🎯</div>
+        <div>
+          <div class="card-title">Herramienta de decisión rápida</div>
+          <div class="card-subtitle">Introduce datos del paciente</div>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <label class="input-label">IMC</label>
+          <input type="number" class="input-field" id="tx-imc" placeholder="ej: 35" inputmode="decimal">
+        </div>
+        <div class="input-group">
+          <label class="input-label">EOSS</label>
+          <select class="input-field" id="tx-eoss">
+            <option value="">Seleccionar</option>
+            <option value="0">0 - Sin riesgo</option>
+            <option value="1">1 - En riesgo</option>
+            <option value="2">2 - Enfermedad</option>
+            <option value="3">3 - Daño severo</option>
+            <option value="4">4 - Terminal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Comorbilidades principales</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <button class="pill comorb-pill" onclick="togglePill(this)" data-val="dm2">DM2</button>
+          <button class="pill comorb-pill" onclick="togglePill(this)" data-val="hta">HTA</button>
+          <button class="pill comorb-pill" onclick="togglePill(this)" data-val="dlp">Dislipemia</button>
+          <button class="pill comorb-pill" onclick="togglePill(this)" data-val="sahs">SAHS</button>
+          <button class="pill comorb-pill" onclick="togglePill(this)" data-val="masld">MASLD</button>
+          <button class="pill comorb-pill" onclick="togglePill(this)" data-val="artro">Artrosis</button>
+          <button class="pill comorb-pill" onclick="togglePill(this)" data-val="erc">ERC</button>
+          <button class="pill comorb-pill" onclick="togglePill(this)" data-val="cardio">Cardiopatía</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary mt-8" onclick="calcTx()">Ver plan terapéutico</button>
+
+      <div id="tx-result" class="hidden mt-12"></div>
+    </div>
+  </div>
+
+  <!-- TAB: Fármacos -->
+  <div id="tx-pharma" class="tx-tab hidden">
+    <div class="alert-box info mb-16">
+      <span class="alert-icon">💊</span>
+      <div>Indicación: <strong>IMC ≥30</strong>, o <strong>IMC ≥27 con comorbilidad</strong>. Siempre junto a cambios de estilo de vida. La elección debe ser individualizada.</div>
+    </div>
+
+    <div class="drug-card recommended">
+      <div class="flex-between">
+        <div>
+          <div class="drug-name">Tirzepatida</div>
+          <div class="drug-generic">Agonista dual GIP/GLP-1</div>
+        </div>
+        <span class="tag tag-green">1ª línea</span>
+      </div>
+      <div class="drug-detail">
+        <strong>Dosis:</strong> Inicio 2.5mg/sem SC → escalada cada 4 sem → mantenimiento 5-10-15mg/sem<br>
+        <strong>Eficacia:</strong> Pérdida ~20-22% peso a 72 semanas (SURMOUNT-1)<br>
+        <strong>Ventajas:</strong> Mayor pérdida de peso, mejora HbA1c, presión arterial, lípidos. Beneficio cardiovascular demostrado.<br>
+        <strong>Precauciones:</strong> Náuseas, vómitos (transitorios con escalada lenta). No en pancreatitis activa, MTC/MEN2.
+      </div>
+      <div class="drug-meta">
+        <span class="tag tag-green">DM2</span>
+        <span class="tag tag-green">CV</span>
+        <span class="tag tag-green">MASLD</span>
+        <span class="tag tag-blue">ERC</span>
+      </div>
+    </div>
+
+    <div class="drug-card recommended">
+      <div class="flex-between">
+        <div>
+          <div class="drug-name">Semaglutida 2.4mg</div>
+          <div class="drug-generic">Agonista GLP-1</div>
+        </div>
+        <span class="tag tag-green">1ª línea</span>
+      </div>
+      <div class="drug-detail">
+        <strong>Dosis:</strong> Inicio 0.25mg/sem SC → escalada mensual → 1.0 → 1.7 → 2.4mg/sem<br>
+        <strong>Eficacia:</strong> Pérdida ~15-17% peso a 68 semanas (STEP 1-4)<br>
+        <strong>Ventajas:</strong> Reducción MACE 20% (SELECT). Aprobado ≥12 años. Mejora MASLD, SAHS.<br>
+        <strong>Precauciones:</strong> GI (náuseas, diarrea), litiasis biliar. Evitar en MTC/MEN2.
+      </div>
+      <div class="drug-meta">
+        <span class="tag tag-green">DM2</span>
+        <span class="tag tag-green">CV ↓20%</span>
+        <span class="tag tag-green">MASLD</span>
+        <span class="tag tag-blue">≥12 años</span>
+      </div>
+    </div>
+
+    <div class="drug-card">
+      <div class="flex-between">
+        <div>
+          <div class="drug-name">Liraglutida 3.0mg</div>
+          <div class="drug-generic">Agonista GLP-1</div>
+        </div>
+        <span class="tag tag-orange">2ª línea</span>
+      </div>
+      <div class="drug-detail">
+        <strong>Dosis:</strong> Inicio 0.6mg/día SC → escalada semanal → 3.0mg/día<br>
+        <strong>Eficacia:</strong> Pérdida ~8% peso a 56 semanas (SCALE)<br>
+        <strong>Ventajas:</strong> Amplia experiencia clínica. Aprobado ≥12 años, >60kg.<br>
+        <strong>Precauciones:</strong> Inyección diaria (vs semanal). Menor eficacia que semaglutida/tirzepatida.
+      </div>
+      <div class="drug-meta">
+        <span class="tag tag-orange">DM2</span>
+        <span class="tag tag-blue">≥12 años</span>
+      </div>
+    </div>
+
+    <div class="drug-card">
+      <div class="flex-between">
+        <div>
+          <div class="drug-name">Orlistat</div>
+          <div class="drug-generic">Inhibidor lipasa pancreática</div>
+        </div>
+        <span class="tag tag-orange">Alternativa</span>
+      </div>
+      <div class="drug-detail">
+        <strong>Dosis:</strong> 120mg oral con cada comida principal (3x/día)<br>
+        <strong>Eficacia:</strong> Pérdida ~3-4% peso<br>
+        <strong>Ventajas:</strong> Vía oral, sin efectos sistémicos, bajo coste.<br>
+        <strong>Precauciones:</strong> Esteatorrea, urgencia fecal, malabsorción vitaminas liposolubles. Baja eficacia relativa.
+      </div>
+      <div class="drug-meta">
+        <span class="tag tag-orange">Oral</span>
+      </div>
+    </div>
+
+    <div class="card mt-12">
+      <div class="fw-600 mb-8">📌 Notas farmacoterapia GIRO</div>
+      <div class="text-sm text-muted lh-relaxed">
+        • Evaluar respuesta a 3-6 meses. Si pérdida &lt;5%, considerar cambio o combinación<br>
+        • El tratamiento es crónico — la retirada suele asociar recuperación ponderal<br>
+        • Tras cirugía bariátrica con reganancia: tirzepatida > semaglutida > liraglutida<br>
+        • En DM2: preferir fármacos con beneficio glucémico (GLP-1, GIP/GLP-1)<br>
+        • Embarazo: suspender todos los fármacos para obesidad
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Estilo de vida -->
+  <div id="tx-lifestyle" class="tx-tab hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--success-light);">🥗</div>
+        <div>
+          <div class="card-title">Intervención nutricional</div>
+          <div class="card-subtitle">Recomendaciones GIRO</div>
+        </div>
+      </div>
+      <div class="text-sm text-muted lh-relaxed">
+        • <strong>Déficit calórico 500-750 kcal/día</strong> sobre gasto estimado<br>
+        • Patrón Mediterráneo como referencia — nivel de evidencia fuerte<br>
+        • Proteínas: <strong>1.0-1.5 g/kg peso ideal/día</strong> (preservar masa magra)<br>
+        • Restricción de ultraprocesados, azúcares añadidos y alcohol<br>
+        • Dietas VLCD/LCD (<800-1200 kcal): solo bajo supervisión médica, tiempo limitado<br>
+        • Individualizar según preferencias, cultura y sostenibilidad<br>
+        • No existe dieta "mágica" — la adherencia es el factor clave<br>
+        • Considerar cronodieta: concentrar ingesta en primera mitad del día
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--info-light);">🏃</div>
+        <div>
+          <div class="card-title">Actividad física</div>
+          <div class="card-subtitle">Prescripción de ejercicio</div>
+        </div>
+      </div>
+      <div class="text-sm text-muted lh-relaxed">
+        • <strong>Mínimo 150-300 min/sem</strong> actividad aeróbica moderada (o 75-150 vigorosa)<br>
+        • <strong>Fuerza 2-3 días/sem</strong> — esencial para preservar masa muscular<br>
+        • Objetivo mantenimiento: <strong>250-300 min/sem</strong><br>
+        • Reducir sedentarismo: levantarse cada 30-60 min<br>
+        • Adaptar a capacidad funcional, comorbilidades y preferencias<br>
+        • El ejercicio solo produce pérdida modesta (2-3 kg) pero es clave para mantenimiento y salud CV<br>
+        • Considerar ejercicio supervisado en obesidad severa o comorbilidades
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--accent-light);">🧠</div>
+        <div>
+          <div class="card-title">Terapia conductual</div>
+          <div class="card-subtitle">Abordaje psicológico</div>
+        </div>
+      </div>
+      <div class="text-sm text-muted lh-relaxed">
+        • TCC como herramienta principal — nivel de evidencia fuerte<br>
+        • Automonitorización (diario alimentario, peso regular)<br>
+        • Control de estímulos y gestión emocional<br>
+        • Establecimiento de metas realistas<br>
+        • Prevención de recaídas y manejo del "efecto rebote"<br>
+        • Screening de TCA (atracones, ingesta nocturna, bulimia)<br>
+        • Abordar depresión y ansiedad — relación bidireccional<br>
+        • Entrevista motivacional como técnica complementaria<br>
+        • Sueño: asegurar 7-9h/noche (privación asocia ganancia ponderal)
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Cirugía -->
+  <div id="tx-surgery" class="tx-tab hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--danger-light);">🔪</div>
+        <div>
+          <div class="card-title">Cirugía bariátrica / metabólica</div>
+          <div class="card-subtitle">Indicaciones según GIRO</div>
+        </div>
+      </div>
+
+      <div class="fw-600 mb-8" style="font-size:13px">Indicaciones</div>
+      <table class="data-table">
+        <tr><th>Criterio</th><th>Indicación</th></tr>
+        <tr><td>IMC ≥40</td><td>Cirugía bariátrica indicada</td></tr>
+        <tr><td>IMC ≥35 + comorbilidad</td><td>Cirugía bariátrica indicada</td></tr>
+        <tr><td>IMC ≥30 + DM2 mal controlada</td><td>Cirugía metabólica (considerar)</td></tr>
+        <tr><td>IMC 30-34.9 sin DM2</td><td>Valorar individualmente</td></tr>
+      </table>
+
+      <div class="fw-600 mt-16 mb-8" style="font-size:13px">Técnicas principales</div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">Gastrectomía vertical (Sleeve)</div>
+          <div class="text-xs text-muted">Técnica más frecuente en España</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        Resección de ~80% del estómago, creando un tubo gástrico. Pérdida de peso esperada: 25-30% exceso de peso. Mecanismo: restrictivo + hormonal (↓grelina). Ventajas: técnicamente más simple, preserva anatomía intestinal. Complicaciones: fuga, estenosis, ERGE a largo plazo.
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">Bypass gástrico en Y de Roux</div>
+          <div class="text-xs text-muted">Gold standard metabólico</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        Pequeño reservorio gástrico + anastomosis yeyunal. Pérdida: 30-35% exceso de peso. Mecanismo: restrictivo + malabsortivo + hormonal. Mayor resolución DM2 que sleeve. Requiere suplementación vitamínica de por vida (B12, hierro, calcio, D). Complicaciones: hernia interna, úlcera marginal, dumping.
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">SADI-S / OAGB</div>
+          <div class="text-xs text-muted">Derivaciones biliopancreáticas</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        Mayor componente malabsortivo. Indicadas en superobesidad (IMC ≥50) o fracaso de técnicas previas. Mayor pérdida de peso pero mayor riesgo nutricional. Requiere seguimiento estrecho y suplementación intensiva.
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">Procedimientos endoscópicos</div>
+          <div class="text-xs text-muted">IMC 30-39.9 · Menos invasivos</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        <strong>Balón intragástrico:</strong> 6-12 meses, pérdida 10-15%. Temporal, requiere tratamiento posterior.<br>
+        <strong>Método POSE / Apollo:</strong> Sutura endoscópica gástrica. Pérdida 15-20%.<br>
+        Indicaciones: IMC 30-39.9 con fracaso médico, o como puente pre-cirugía, o si contraindicación quirúrgica.
+      </div>
+    </div>
+
+    <div class="alert-box warning">
+      <span class="alert-icon">⚠️</span>
+      <div><strong>Post-cirugía bariátrica:</strong> seguimiento de por vida, suplementación vitamínica obligatoria, screening de complicaciones nutricionales, soporte psicológico. Si reganancia ponderal: considerar farmacoterapia (tirzepatida > semaglutida > liraglutida).</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- PAGE: COMORBILIDADES -->
+<!-- ============================================ -->
+<div id="page-comorbid" class="page">
+  <div class="section-title">Comorbilidades</div>
+  <div class="section-desc">Screening y manejo de patología asociada a la obesidad según GIRO.</div>
+
+  <div class="pill-nav">
+    <button class="pill active" onclick="showComorbTab('metabolic')">Metabólicas</button>
+    <button class="pill" onclick="showComorbTab('organ')">Órgano</button>
+    <button class="pill" onclick="showComorbTab('other')">Otras</button>
+    <button class="pill" onclick="showComorbTab('screening')">Screening</button>
+  </div>
+
+  <!-- TAB: Metabólicas -->
+  <div id="comorb-metabolic" class="comorb-tab">
+    <div class="card">
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">🩸 Diabesidad (DM2 + Obesidad)</div>
+          <div class="text-xs text-muted">Prevalencia: 80-90% DM2 tienen sobrepeso/obesidad</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        <strong>Screening:</strong> Glucemia basal, HbA1c, SOG si glucemia alterada.<br>
+        <strong>Tratamiento preferente:</strong> Fármacos con doble beneficio (GLP-1RA, tirzepatida, iSGLT2). Evitar sulfonilureas e insulina si posible (↑peso).<br>
+        <strong>Objetivo:</strong> HbA1c &lt;7% individualizado + pérdida ≥10% peso.<br>
+        <strong>Cirugía metabólica:</strong> Considerar con IMC ≥30 y DM2 mal controlada.<br>
+        <strong>Remisión DM2:</strong> Posible con pérdida >15% peso (más probable si &lt;6 años evolución).
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">❤️ Síndrome metabólico</div>
+          <div class="text-xs text-muted">≥3 de 5 criterios</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        <strong>Criterios (≥3):</strong><br>
+        1. CC ≥102cm (♂) / ≥88cm (♀)<br>
+        2. TG ≥150 mg/dL<br>
+        3. cHDL &lt;40 (♂) / &lt;50 (♀) mg/dL<br>
+        4. PA ≥130/85 mmHg<br>
+        5. Glucemia basal ≥100 mg/dL<br>
+        <strong>Manejo:</strong> Pérdida de peso (5-10% produce mejoría significativa), dieta mediterránea, ejercicio, farmacoterapia de componentes individuales.
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">📊 HTA y Dislipemia</div>
+          <div class="text-xs text-muted">Factores de riesgo cardiovascular mayores</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        <strong>HTA:</strong> Prevalencia ~60% en obesidad. Pérdida de 1kg ≈ ↓1mmHg PAS. Objetivo &lt;130/80. Preferir IECA/ARA-II. GLP-1RA reducen PAS 3-6 mmHg adicionales.<br>
+        <strong>Dislipemia:</strong> Patrón típico: ↑TG, ↓HDL, partículas LDL pequeñas y densas. Pérdida 5-10% mejora perfil. Estatinas si indicación CV. Fibratos si TG >500.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Órgano -->
+  <div id="comorb-organ" class="comorb-tab hidden">
+    <div class="card">
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">🫁 SAHS (Apnea del Sueño)</div>
+          <div class="text-xs text-muted">Prevalencia: ~70% en obesidad</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        <strong>Screening:</strong> STOP-BANG, Epworth. Polisomnografía si sospecha alta.<br>
+        <strong>Tratamiento:</strong> CPAP + pérdida de peso. Semaglutida 2.4mg demostró mejoría significativa del IAH (SURMOUNT-OSA).<br>
+        Pérdida ≥10% peso puede resolver SAHS leve-moderado. Cirugía bariátrica muy efectiva.
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">🫀 Enfermedad cardiovascular</div>
+          <div class="text-xs text-muted">IC, cardiopatía isquémica, FA</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        <strong>SELECT:</strong> Semaglutida 2.4mg redujo MACE 20% en obesidad sin DM2.<br>
+        <strong>IC con FEVI preservada:</strong> Pérdida de peso mejora significativamente síntomas y capacidad funcional.<br>
+        <strong>FA:</strong> Pérdida ≥10% peso asociada a 6x más probabilidad de mantener ritmo sinusal.
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">🔬 MASLD/MASH (Hígado graso)</div>
+          <div class="text-xs text-muted">Prevalencia: ~75-90% en obesidad</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        <strong>Screening:</strong> FIB-4 = (edad × AST) / (plaquetas × √ALT).<br>
+        FIB-4 &lt;1.30: bajo riesgo → seguimiento.<br>
+        FIB-4 1.30-2.67: indeterminado → elastografía.<br>
+        FIB-4 &gt;2.67: alto riesgo → hepatología.<br>
+        <strong>Tratamiento:</strong> Pérdida ≥7% peso mejora esteatosis, ≥10% puede revertir fibrosis. GLP-1RA y tirzepatida muestran beneficio hepático. Resmetirom aprobado para MASH con fibrosis.
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">🫘 ERC (Enfermedad Renal Crónica)</div>
+          <div class="text-xs text-muted">Glomerulopatía asociada a obesidad</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        <strong>Screening:</strong> Creatinina, FGe, cociente albúmina/creatinina en orina.<br>
+        <strong>Tratamiento:</strong> Control de HTA y DM2, iSGLT2 (efecto nefroprotector), GLP-1RA. Pérdida de peso reduce hiperfiltración glomerular y proteinuria.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Otras -->
+  <div id="comorb-other" class="comorb-tab hidden">
+    <div class="card">
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">🦴 Artrosis y aparato locomotor</div>
+          <div class="text-xs text-muted">Rodilla, cadera, columna</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        Cada kg de pérdida de peso reduce ~4kg de carga sobre la rodilla. Pérdida ≥10% mejora dolor y función significativamente. Cirugía bariátrica puede mejorar artrosis. Precaución con AINE por riesgo CV y renal.
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">🎗️ Cáncer</div>
+          <div class="text-xs text-muted">~20% cánceres atribuibles a obesidad</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        Cánceres asociados: mama (postmenopáusico), endometrio, colon, esófago, riñón, páncreas, hígado, vesícula, ovario, tiroides, mieloma, meningioma. Pérdida de peso reduce riesgo. Cirugía bariátrica: ↓32-45% incidencia de cáncer.
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">🧠 Salud mental</div>
+          <div class="text-xs text-muted">Depresión, ansiedad, TCA</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        Relación bidireccional: obesidad ↔ depresión. Screening obligatorio de TCA antes de iniciar tratamiento. Fármacos psiquiátricos y peso: evitar olanzapina, mirtazapina, paroxetina (↑peso). Preferir bupropión, fluoxetina, aripiprazol (neutros/↓peso). GLP-1RA pueden mejorar síntomas depresivos.
+      </div>
+
+      <div class="expand-trigger" onclick="toggleExpand(this)">
+        <div>
+          <div class="fw-600 text-sm">♀♂ Salud reproductiva</div>
+          <div class="text-xs text-muted">SOP, infertilidad, hipogonadismo</div>
+        </div>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-content">
+        <strong>Mujer:</strong> SOP (pérdida 5-10% restaura ovulación), infertilidad, complicaciones gestacionales (preeclampsia, DMG, macrosomía). Suspender fármacos obesidad en embarazo.<br>
+        <strong>Hombre:</strong> Hipogonadismo hipogonadotrópico funcional. Pérdida de peso puede normalizar testosterona. No TRT como tratamiento de la obesidad.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Screening -->
+  <div id="comorb-screening" class="comorb-tab hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--info-light);">📋</div>
+        <div>
+          <div class="card-title">Calculadora FIB-4</div>
+          <div class="card-subtitle">Screening MASLD/MASH</div>
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="input-group">
+          <label class="input-label">Edad</label>
+          <input type="number" class="input-field" id="fib4-edad" inputmode="numeric" placeholder="años">
+        </div>
+        <div class="input-group">
+          <label class="input-label">AST (U/L)</label>
+          <input type="number" class="input-field" id="fib4-ast" inputmode="decimal" placeholder="ej: 35">
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="input-group">
+          <label class="input-label">ALT (U/L)</label>
+          <input type="number" class="input-field" id="fib4-alt" inputmode="decimal" placeholder="ej: 40">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Plaquetas (10⁹/L)</label>
+          <input type="number" class="input-field" id="fib4-plaq" inputmode="decimal" placeholder="ej: 250">
+        </div>
+      </div>
+      <button class="btn btn-primary mt-8" onclick="calcFib4()">Calcular FIB-4</button>
+      <div id="fib4-result" class="hidden"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--warning-light);">✅</div>
+        <div>
+          <div class="card-title">Checklist de screening</div>
+          <div class="card-subtitle">Revisión sistemática de comorbilidades</div>
+        </div>
+      </div>
+
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Glucemia basal + HbA1c</div><div class="check-sub">DM2 / prediabetes</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Perfil lipídico completo</div><div class="check-sub">CT, LDL, HDL, TG, Lp(a)</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Tensión arterial</div><div class="check-sub">MAPA si cifras límite</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">FIB-4 (AST, ALT, plaquetas)</div><div class="check-sub">MASLD/MASH</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Creatinina, FGe, albúmina/creatinina orina</div><div class="check-sub">ERC</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">TSH</div><div class="check-sub">Hipotiroidismo</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Ácido úrico</div><div class="check-sub">Gota / hiperuricemia</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">STOP-BANG / Epworth</div><div class="check-sub">SAHS</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">PHQ-9 / GAD-7</div><div class="check-sub">Depresión / Ansiedad</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Screening TCA</div><div class="check-sub">Atracones, ingesta nocturna</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Vitamina D, B12, ferritina</div><div class="check-sub">Déficits frecuentes en obesidad</div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Evaluación articular</div><div class="check-sub">Artrosis, dolor funcional</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- PAGE: POBLACIONES ESPECIALES -->
+<!-- ============================================ -->
+<div id="page-special" class="page">
+  <div class="section-title">Poblaciones especiales</div>
+  <div class="section-desc">Consideraciones específicas según grupo de pacientes.</div>
+
+  <div class="pill-nav">
+    <button class="pill active" onclick="showSpecialTab('pregnancy')">Embarazo</button>
+    <button class="pill" onclick="showSpecialTab('adolescent')">Adolescentes</button>
+    <button class="pill" onclick="showSpecialTab('elderly')">Ancianos</button>
+    <button class="pill" onclick="showSpecialTab('postbar')">Post-bariátrica</button>
+  </div>
+
+  <div id="special-pregnancy" class="special-tab">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--accent-light);">🤰</div>
+        <div>
+          <div class="card-title">Embarazo y obesidad</div>
+          <div class="card-subtitle">Preconcepción, gestación y postparto</div>
+        </div>
+      </div>
+      <div class="alert-box danger mb-16">
+        <span class="alert-icon">⛔</span>
+        <div><strong>Suspender TODOS los fármacos para obesidad</strong> antes o al inicio del embarazo. No hay datos de seguridad.</div>
+      </div>
+      <div class="text-sm text-muted lh-relaxed">
+        <strong>Preconcepción:</strong><br>
+        • Ácido fólico <strong>5mg/día</strong> (vs 0.4mg estándar) — dosis alta por mayor riesgo de defectos tubo neural<br>
+        • Pérdida de peso previa al embarazo (incluso 5-10%) mejora fertilidad y outcomes<br>
+        • Esperar 12-18 meses tras cirugía bariátrica antes de embarazo<br><br>
+
+        <strong>Gestación:</strong><br>
+        • Objetivo: limitar ganancia ponderal (IMC ≥30: ganar 5-9 kg total)<br>
+        • Screening precoz: DMG, preeclampsia, macrosomía, defectos tubo neural<br>
+        • Mayor riesgo: cesárea, tromboembolismo, infecciones, hemorragia postparto<br>
+        • Suplementar: hierro, vitamina D, yodo, ácido fólico 5mg<br><br>
+
+        <strong>Postparto:</strong><br>
+        • Lactancia materna favorecida (ayuda a pérdida ponderal)<br>
+        • Retomar tratamiento farmacológico según lactancia (valorar individualmente)<br>
+        • Anticoncepción: DIU preferente (eficacia no afectada por peso)
+      </div>
+    </div>
+  </div>
+
+  <div id="special-adolescent" class="special-tab hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--info-light);">👶</div>
+        <div>
+          <div class="card-title">Adolescentes (12-18 años)</div>
+          <div class="card-subtitle">Transición pediátrica-adulto</div>
+        </div>
+      </div>
+      <div class="text-sm text-muted lh-relaxed">
+        <strong>Diagnóstico:</strong><br>
+        • Usar percentiles IMC específicos por edad y sexo<br>
+        • Sobrepeso: IMC p85-94 | Obesidad: IMC ≥p95<br>
+        • EOSS adaptado para adolescentes<br><br>
+
+        <strong>Tratamiento:</strong><br>
+        • Base: intervención familiar + estilo de vida<br>
+        • <strong>Liraglutida 3.0mg:</strong> aprobada ≥12 años, >60kg<br>
+        • <strong>Semaglutida 2.4mg:</strong> aprobada ≥12 años<br>
+        • Cirugía bariátrica: considerar en casos severos con equipo multidisciplinar pediátrico<br><br>
+
+        <strong>Consideraciones especiales:</strong><br>
+        • Preservar crecimiento y desarrollo<br>
+        • Impacto psicosocial (bullying, autoestima)<br>
+        • Screening TCA especialmente importante<br>
+        • Involucrar familia activamente en el tratamiento<br>
+        • Transición estructurada a servicios de adultos a los 18 años
+      </div>
+    </div>
+  </div>
+
+  <div id="special-elderly" class="special-tab hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--success-light);">👴</div>
+        <div>
+          <div class="card-title">Paciente anciano</div>
+          <div class="card-subtitle">Obesidad sarcopénica</div>
+        </div>
+      </div>
+      <div class="text-sm text-muted lh-relaxed">
+        <strong>Concepto clave: Obesidad sarcopénica</strong><br>
+        Coexistencia de exceso de grasa con pérdida de masa y función muscular. Muy prevalente en >65 años.<br><br>
+
+        <strong>Diagnóstico:</strong><br>
+        • IMC menos fiable en anciano (redistribución corporal)<br>
+        • Composición corporal obligatoria (DEXA, BIA)<br>
+        • Valorar fuerza prensora (dinamometría) y función (SPPB, TUG)<br>
+        • Screening de sarcopenia: SARC-F<br><br>
+
+        <strong>Tratamiento:</strong><br>
+        • Pérdida de peso moderada (no agresiva) — máximo 0.5-1 kg/sem<br>
+        • <strong>Proteínas ≥1.2-1.5 g/kg/día</strong> (preservar masa magra)<br>
+        • Ejercicio de fuerza OBLIGATORIO 2-3 días/sem<br>
+        • Ejercicio aeróbico + equilibrio (prevención caídas)<br>
+        • Farmacoterapia con precaución (menor evidencia en >75 años)<br>
+        • Evitar dietas muy restrictivas (riesgo desnutrición)<br>
+        • Suplementar vitamina D, calcio, proteínas
+      </div>
+    </div>
+  </div>
+
+  <div id="special-postbar" class="special-tab hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--danger-light);">🔄</div>
+        <div>
+          <div class="card-title">Post-cirugía bariátrica</div>
+          <div class="card-subtitle">Reganancia ponderal y seguimiento</div>
+        </div>
+      </div>
+      <div class="text-sm text-muted lh-relaxed">
+        <strong>Reganancia ponderal:</strong><br>
+        • 20-30% pacientes recuperan peso significativo a 5-10 años<br>
+        • Definición: ↑ >15% desde nadir o IMC >35<br><br>
+
+        <strong>Abordaje:</strong><br>
+        1. Descartar causas anatómicas (dilatación pouch/anastomosis)<br>
+        2. Reforzar intervención de estilo de vida<br>
+        3. <strong>Farmacoterapia: Tirzepatida > Semaglutida > Liraglutida</strong><br>
+        4. Revisión quirúrgica/endoscópica si indicada<br><br>
+
+        <strong>Seguimiento obligatorio de por vida:</strong><br>
+        • Analítica cada 6-12 meses: B12, hierro, ferritina, calcio, vitamina D, ácido fólico, zinc, cobre, vitamina A<br>
+        • Densitometría ósea (riesgo osteoporosis)<br>
+        • Evaluación nutricional y psicológica periódica<br>
+        • Suplementación mínima: multivitamínico, calcio 1200-1500mg + D3 3000UI, B12, hierro<br><br>
+
+        <strong>Complicaciones a monitorizar:</strong><br>
+        • Déficits nutricionales (hasta 50% déficit hierro)<br>
+        • Dumping syndrome<br>
+        • Colelitiasis<br>
+        • Hernia interna (bypass)<br>
+        • Úlcera marginal<br>
+        • Problemas psicológicos (transfer de adicciones, depresión)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- PAGE: REFERENCIA -->
+<!-- ============================================ -->
+<div id="page-ref" class="page">
+  <div class="section-title">Referencia rápida</div>
+  <div class="section-desc">Guía GIRO 2ª edición — SEEDO + 38 Sociedades Científicas</div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:var(--primary-pale);">📖</div>
+      <div>
+        <div class="card-title">Acerca de esta guía</div>
+        <div class="card-subtitle">Información de la publicación</div>
+      </div>
+    </div>
+    <div class="text-sm text-muted lh-relaxed">
+      <strong>Título:</strong> Guía GIRO — Guía Integral para el Reconocimiento y abordaje de la Obesidad en personas adultas<br>
+      <strong>Edición:</strong> 2ª edición, noviembre 2024<br>
+      <strong>Promotor:</strong> SEEDO (Sociedad Española para el Estudio de la Obesidad)<br>
+      <strong>Colaboradores:</strong> 38 Sociedades Científicas y 12 Asociaciones de Pacientes<br>
+      <strong>Recomendaciones:</strong> 144 recomendaciones con nivel de evidencia<br>
+      <strong>Metodología:</strong> Revisión sistemática + consenso Delphi
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="fw-600 mb-8">🎯 Principios fundamentales</div>
+    <div class="text-sm text-muted lh-relaxed">
+      1. La obesidad es una <strong>enfermedad crónica</strong>, no un fallo moral<br>
+      2. Abordaje <strong>multidisciplinar</strong> obligatorio<br>
+      3. <strong>Decisión compartida</strong> con el paciente<br>
+      4. Tratamiento <strong>a largo plazo</strong> con seguimiento continuado<br>
+      5. <strong>Equidad</strong> en el acceso al tratamiento<br>
+      6. Lenguaje centrado en la persona, <strong>sin estigma</strong><br>
+      7. Evaluación <strong>integral</strong> (no solo IMC)<br>
+      8. Objetivos <strong>realistas</strong> y funcionales
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="fw-600 mb-8">📊 Cifras clave en España</div>
+    <table class="data-table">
+      <tr><td><strong>Prevalencia adultos</strong></td><td>23.8% (1 de cada 4)</td></tr>
+      <tr><td><strong>Infanto-juvenil</strong></td><td>~30%</td></tr>
+      <tr><td><strong>Cánceres atribuibles</strong></td><td>~20% de los cánceres</td></tr>
+      <tr><td><strong>SAHS en obesidad</strong></td><td>~70%</td></tr>
+      <tr><td><strong>DM2 con sobrepeso/ob.</strong></td><td>80-90%</td></tr>
+      <tr><td><strong>MASLD en obesidad</strong></td><td>75-90%</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="fw-600 mb-8">💊 Resumen fármacos</div>
+    <table class="data-table">
+      <tr><th>Fármaco</th><th>Pérdida peso</th><th>Vía/Frecuencia</th></tr>
+      <tr><td><strong>Tirzepatida</strong></td><td>~20-22%</td><td>SC semanal</td></tr>
+      <tr><td><strong>Semaglutida</strong></td><td>~15-17%</td><td>SC semanal</td></tr>
+      <tr><td><strong>Liraglutida</strong></td><td>~8%</td><td>SC diaria</td></tr>
+      <tr><td><strong>Orlistat</strong></td><td>~3-4%</td><td>Oral 3x/día</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="fw-600 mb-8">🔪 Indicaciones quirúrgicas</div>
+    <table class="data-table">
+      <tr><th>Criterio</th><th>Indicación</th></tr>
+      <tr><td>IMC ≥40</td><td>Cirugía bariátrica</td></tr>
+      <tr><td>IMC ≥35 + comorbilidad</td><td>Cirugía bariátrica</td></tr>
+      <tr><td>IMC ≥30 + DM2 mal controlada</td><td>Cirugía metabólica</td></tr>
+      <tr><td>IMC 30-39.9 + fracaso médico</td><td>Endoscopia bariátrica</td></tr>
+    </table>
+  </div>
+
+  <div style="text-align:center;padding:20px 0;font-size:11px;color:var(--text-light)">
+    App basada en la Guía GIRO 2ª Ed. (SEEDO, 2024)<br>
+    Herramienta de apoyo clínico · No sustituye el juicio médico<br>
+    <span style="color:var(--accent)">v1.0</span>
+  </div>
+</div>
+
+<!-- ===== BOTTOM NAV ===== -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="goTo('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Inicio</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goTo('dx')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    <span>Diagnóstico</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goTo('tx')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    <span>Tratamiento</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goTo('comorbid')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span>Comorbilidades</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goTo('ref')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <span>Referencia</span>
+    <div class="nav-dot"></div>
+  </button>
+</nav>
+
+<script>
+// ===== NAVIGATION =====
+let currentSex = 'M';
+
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const pageMap = {home:0, dx:1, tx:2, comorbid:3, special:3, ref:4};
+  const navIdx = pageMap[page] ?? 0;
+
+  if (page === 'special') {
+    document.getElementById('page-special').classList.add('active');
+  } else {
+    document.getElementById('page-' + page).classList.add('active');
+  }
+  document.querySelectorAll('.nav-item')[navIdx].classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ===== TOGGLE HELPERS =====
+function toggleCheck(el) { el.classList.toggle('checked'); }
+function togglePill(el) { el.classList.toggle('active'); }
+
+function toggleExpand(el) {
+  el.classList.toggle('open');
+  const content = el.nextElementSibling;
+  content.classList.toggle('open');
+}
+
+function setSex(btn, sex) {
+  currentSex = sex;
+  btn.parentElement.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ===== DX TABS =====
+function showDxTab(tab) {
+  document.querySelectorAll('.dx-tab').forEach(t => t.classList.add('hidden'));
+  document.getElementById('dx-' + tab).classList.remove('hidden');
+  document.querySelectorAll('#page-dx .pill').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ===== TX TABS =====
+function showTxTab(tab) {
+  document.querySelectorAll('.tx-tab').forEach(t => t.classList.add('hidden'));
+  document.getElementById('tx-' + tab).classList.remove('hidden');
+  document.querySelectorAll('#page-tx .pill').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ===== COMORBID TABS =====
+function showComorbTab(tab) {
+  document.querySelectorAll('.comorb-tab').forEach(t => t.classList.add('hidden'));
+  document.getElementById('comorb-' + tab).classList.remove('hidden');
+  document.querySelectorAll('#page-comorbid .pill').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ===== SPECIAL TABS =====
+function showSpecialTab(tab) {
+  document.querySelectorAll('.special-tab').forEach(t => t.classList.add('hidden'));
+  document.getElementById('special-' + tab).classList.remove('hidden');
+  document.querySelectorAll('#page-special .pill').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ===== EOSS SELECTOR =====
+const eossData = [
+  {stage:0, color:'green', title:'Estadio 0 — Sin factores de riesgo',
+   desc:'No hay factores de riesgo metabólicos ni funcionales asociados a la obesidad. Sin síntomas físicos, psicológicos ni funcionales.',
+   action:'Intervención preventiva. Estilo de vida saludable. Monitorización periódica.'},
+  {stage:1, color:'green', title:'Estadio 1 — Factores de riesgo subclínicos',
+   desc:'Presencia de factores de riesgo subclínicos: prediabetes, HTA límite, elevación leve de transaminasas, síntomas leves (disnea de esfuerzo, dolor articular leve, ansiedad).',
+   action:'Intervención estilo de vida intensiva. Considerar farmacoterapia si no mejoría en 3-6 meses. Seguimiento semestral.'},
+  {stage:2, color:'orange', title:'Estadio 2 — Enfermedad crónica establecida',
+   desc:'Comorbilidades establecidas que requieren tratamiento: DM2, HTA, SAHS, MASLD, artrosis moderada, depresión, reflujo. Limitación funcional moderada.',
+   action:'Tratamiento multidisciplinar activo: estilo de vida + farmacoterapia. Valorar endoscopia o cirugía bariátrica si IMC ≥35. Tratamiento específico de comorbilidades.'},
+  {stage:3, color:'red', title:'Estadio 3 — Daño orgánico significativo',
+   desc:'Daño orgánico relevante: infarto/ictus previo, IC, ERC avanzada, MASH con fibrosis, discapacidad funcional significativa, trastorno psiquiátrico severo.',
+   action:'Tratamiento agresivo e intensivo. Cirugía bariátrica/metabólica prioritaria si candidato. Farmacoterapia combinada. Rehabilitación multidisciplinar.'},
+  {stage:4, color:'red', title:'Estadio 4 — Estadio terminal',
+   desc:'Discapacidad severa por comorbilidades: IC terminal, enfermedad renal terminal, cáncer avanzado, limitación funcional severa. Expectativa de vida limitada.',
+   action:'Manejo paliativo y de calidad de vida. Tratamiento sintomático. Decisiones compartidas. Soporte psicológico y social.'}
+];
+
+function selectEOSS(stage) {
+  document.querySelectorAll('.eoss-stage').forEach(s => s.classList.remove('selected'));
+  document.querySelectorAll('.eoss-stage')[stage].classList.add('selected');
+  const d = eossData[stage];
+  const colors = {green:'var(--success)', orange:'var(--accent)', red:'var(--danger)'};
+  document.getElementById('eoss-detail').innerHTML = `
+    <div class="result-box ${d.color}">
+      <div class="result-label" style="font-weight:700;font-size:15px;margin-bottom:8px">${d.title}</div>
+      <div class="result-detail" style="color:var(--text)">${d.desc}</div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,0.1)">
+        <div style="font-weight:600;font-size:12px;margin-bottom:4px">🎯 Actitud terapéutica:</div>
+        <div class="result-detail" style="color:var(--text)">${d.action}</div>
+      </div>
+    </div>`;
+}
+
+// ===== CALCULADORA DX =====
+function calcDx() {
+  const peso = parseFloat(document.getElementById('dx-peso').value);
+  const talla = parseFloat(document.getElementById('dx-talla').value);
+  const cintura = parseFloat(document.getElementById('dx-cintura').value);
+  const edad = parseFloat(document.getElementById('dx-edad').value);
+
+  if (!peso || !talla) { alert('Introduce al menos peso y talla'); return; }
+
+  const tallaM = talla / 100;
+  const imc = peso / (tallaM * tallaM);
+  const wthr = cintura ? cintura / talla : null;
+
+  // IMC classification
+  let imcCat, imcColor;
+  if (imc < 18.5) { imcCat = 'Peso insuficiente'; imcColor = 'blue'; }
+  else if (imc < 25) { imcCat = 'Normopeso'; imcColor = 'green'; }
+  else if (imc < 27) { imcCat = 'Sobrepeso I'; imcColor = 'orange'; }
+  else if (imc < 30) { imcCat = 'Sobrepeso II (preob.)'; imcColor = 'orange'; }
+  else if (imc < 35) { imcCat = 'Obesidad grado I'; imcColor = 'red'; }
+  else if (imc < 40) { imcCat = 'Obesidad grado II'; imcColor = 'red'; }
+  else if (imc < 50) { imcCat = 'Obesidad grado III'; imcColor = 'red'; }
+  else { imcCat = 'Obesidad grado IV'; imcColor = 'red'; }
+
+  document.getElementById('val-imc').textContent = imc.toFixed(1);
+  document.getElementById('cat-imc').textContent = imcCat;
+  document.getElementById('res-imc').className = 'result-box ' + imcColor;
+
+  // CC
+  if (cintura) {
+    const ccLimits = currentSex === 'M' ? {risk:94, high:102} : {risk:80, high:88};
+    let ccCat, ccColor;
+    if (cintura < ccLimits.risk) { ccCat = 'Normal'; ccColor = 'green'; }
+    else if (cintura < ccLimits.high) { ccCat = 'Riesgo aumentado'; ccColor = 'orange'; }
+    else { ccCat = 'Riesgo muy aumentado'; ccColor = 'red'; }
+
+    document.getElementById('val-cc').textContent = cintura.toFixed(0);
+    document.getElementById('cat-cc').textContent = ccCat;
+    document.getElementById('res-cc').className = 'result-box ' + ccColor;
+  } else {
+    document.getElementById('val-cc').textContent = '--';
+    document.getElementById('cat-cc').textContent = 'No evaluado';
+  }
+
+  // WtHR
+  if (wthr) {
+    let wthrCat, wthrColor;
+    if (wthr < 0.5) { wthrCat = 'Normal'; wthrColor = 'green'; }
+    else if (wthr < 0.6) { wthrCat = 'Riesgo aumentado'; wthrColor = 'orange'; }
+    else { wthrCat = 'Riesgo alto'; wthrColor = 'red'; }
+
+    document.getElementById('val-wthr').textContent = wthr.toFixed(2);
+    document.getElementById('cat-wthr').textContent = wthrCat;
+    document.getElementById('res-wthr').className = 'result-box ' + wthrColor;
+  } else {
+    document.getElementById('val-wthr').textContent = '--';
+    document.getElementById('cat-wthr').textContent = 'No evaluado';
+  }
+
+  // CV Risk (simplified)
+  let riskLevel, riskColor, riskText;
+  const hasAbdominal = cintura && ((currentSex === 'M' && cintura >= 102) || (currentSex === 'F' && cintura >= 88));
+  const highWthr = wthr && wthr >= 0.6;
+
+  if (imc >= 40 || (imc >= 35 && (hasAbdominal || highWthr))) {
+    riskLevel = 'Muy alto'; riskColor = 'red'; riskText = 'Requiere intervención intensiva';
+  } else if (imc >= 30 || hasAbdominal || highWthr) {
+    riskLevel = 'Alto'; riskColor = 'red'; riskText = 'Intervención activa recomendada';
+  } else if (imc >= 25 || (cintura && ((currentSex === 'M' && cintura >= 94) || (currentSex === 'F' && cintura >= 80)))) {
+    riskLevel = 'Moderado'; riskColor = 'orange'; riskText = 'Prevención y monitorización';
+  } else {
+    riskLevel = 'Bajo'; riskColor = 'green'; riskText = 'Mantener estilo de vida saludable';
+  }
+
+  document.getElementById('val-risk').textContent = riskLevel;
+  document.getElementById('cat-risk').textContent = riskText;
+  document.getElementById('res-risk').className = 'result-box ' + riskColor;
+
+  // Summary
+  let summary = `Paciente ${currentSex === 'M' ? '♂' : '♀'}`;
+  if (edad) summary += `, ${edad} años`;
+  summary += `. IMC ${imc.toFixed(1)} kg/m² (${imcCat})`;
+  if (cintura) summary += `. CC ${cintura} cm`;
+  if (wthr) summary += `. WtHR ${wthr.toFixed(2)}`;
+  summary += `. Riesgo cardiovascular: ${riskLevel}.`;
+
+  document.getElementById('dx-summary-text').textContent = summary;
+
+  // Recommendations
+  let reco = '';
+  if (imc >= 30) {
+    reco = '✅ <strong>Diagnóstico de obesidad confirmado.</strong><br>';
+    reco += '• Estadificar con EOSS para determinar severidad funcional<br>';
+    reco += '• Evaluación integral (checklist en pestaña "Evaluación")<br>';
+    reco += '• Iniciar intervención estilo de vida + valorar farmacoterapia<br>';
+    if (imc >= 40) reco += '• <strong>Candidato a cirugía bariátrica</strong> (IMC ≥40)<br>';
+    else if (imc >= 35) reco += '• Valorar cirugía bariátrica si comorbilidades presentes<br>';
+    reco += '• Screening completo de comorbilidades (ver sección Comorbilidades)';
+  } else if (imc >= 25) {
+    reco = '⚠️ <strong>Sobrepeso.</strong><br>';
+    reco += '• Intervención de estilo de vida<br>';
+    if (imc >= 27) reco += '• Si comorbilidad asociada: valorar farmacoterapia (IMC ≥27 + comorbilidad)<br>';
+    reco += '• Screening de factores de riesgo metabólico<br>';
+    reco += '• Evaluar distribución de grasa (CC, WtHR)';
+  } else {
+    reco = '✅ IMC dentro de rango normal. Mantener estilo de vida saludable.';
+    if (hasAbdominal || highWthr) reco += '<br>⚠️ Sin embargo, <strong>obesidad abdominal detectada</strong>. Valorar composición corporal y riesgo metabólico.';
+  }
+
+  document.getElementById('dx-reco-text').innerHTML = reco;
+  document.getElementById('dx-results').classList.remove('hidden');
+
+  document.getElementById('dx-results').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ===== CALCULADORA TX =====
+function calcTx() {
+  const imc = parseFloat(document.getElementById('tx-imc').value);
+  const eoss = document.getElementById('tx-eoss').value;
+  const pills = document.querySelectorAll('.comorb-pill.active');
+  const comorbidities = Array.from(pills).map(p => p.dataset.val);
+
+  if (!imc) { alert('Introduce el IMC del paciente'); return; }
+
+  const hasComorb = comorbidities.length > 0;
+  const hasDM2 = comorbidities.includes('dm2');
+  const hasCV = comorbidities.includes('cardio');
+  const hasMASLD = comorbidities.includes('masld');
+  const hasERC = comorbidities.includes('erc');
+
+  let html = '<div class="fw-600 mb-8" style="font-size:15px;color:var(--primary)">📋 Plan terapéutico recomendado</div>';
+
+  // Lifestyle — always
+  html += `<div class="result-box green mb-8">
+    <div class="fw-600">1. Intervención de estilo de vida</div>
+    <div class="result-detail" style="color:var(--text)">Base obligatoria: nutrición (déficit 500-750 kcal/día, patrón mediterráneo), ejercicio (150-300 min/sem aeróbico + fuerza 2-3 días), terapia conductual.</div>
+  </div>`;
+
+  // Pharma
+  if (imc >= 30 || (imc >= 27 && hasComorb)) {
+    let pharmaNote = '';
+    if (hasDM2) pharmaNote = 'Con DM2: preferir tirzepatida o semaglutida (doble beneficio ponderal + glucémico).';
+    else if (hasCV) pharmaNote = 'Con riesgo CV: semaglutida 2.4mg ha demostrado reducción MACE 20% (SELECT).';
+    else if (hasMASLD) pharmaNote = 'Con MASLD: tirzepatida y semaglutida muestran beneficio hepático.';
+    else if (hasERC) pharmaNote = 'Con ERC: GLP-1RA e iSGLT2 tienen efecto nefroprotector.';
+    else pharmaNote = 'Sin comorbilidad dominante: tirzepatida (mayor pérdida ponderal) o semaglutida como primera línea.';
+
+    html += `<div class="result-box orange mb-8">
+      <div class="fw-600">2. Farmacoterapia</div>
+      <div class="result-detail" style="color:var(--text)">Indicada (IMC ${imc >= 30 ? '≥30' : '≥27 con comorbilidad'}). ${pharmaNote}</div>
+    </div>`;
+  }
+
+  // Endoscopy
+  if (imc >= 30 && imc < 40) {
+    html += `<div class="result-box blue mb-8">
+      <div class="fw-600">3. Valorar endoscopia bariátrica</div>
+      <div class="result-detail" style="color:var(--text)">Si fracaso de tratamiento médico a 6-12 meses. Opciones: balón intragástrico, POSE, Apollo. IMC 30-39.9.</div>
+    </div>`;
+  }
+
+  // Surgery
+  if (imc >= 40 || (imc >= 35 && hasComorb) || (imc >= 30 && hasDM2)) {
+    let surgNote = '';
+    if (imc >= 40) surgNote = 'Indicación clara de cirugía bariátrica (IMC ≥40).';
+    else if (imc >= 35 && hasComorb) surgNote = 'Indicación de cirugía bariátrica (IMC ≥35 con comorbilidades).';
+    else surgNote = 'Considerar cirugía metabólica (IMC ≥30 con DM2 mal controlada).';
+
+    html += `<div class="result-box red mb-8">
+      <div class="fw-600">${imc >= 30 && imc < 35 && hasDM2 ? '3' : imc >= 30 && imc < 40 ? '4' : '3'}. Cirugía bariátrica/metabólica</div>
+      <div class="result-detail" style="color:var(--text)">${surgNote} Técnica según perfil: gastrectomía vertical, bypass gástrico o SADI-S.</div>
+    </div>`;
+  }
+
+  // EOSS specific
+  if (eoss) {
+    const eossInt = parseInt(eoss);
+    let eossNote = '';
+    if (eossInt === 0) eossNote = 'EOSS 0: Prevención. Reforzar estilo de vida saludable.';
+    else if (eossInt === 1) eossNote = 'EOSS 1: Intervención temprana. Estilo de vida intensivo, considerar farmacoterapia.';
+    else if (eossInt === 2) eossNote = 'EOSS 2: Tratamiento activo multidisciplinar. Farmacoterapia + manejo específico de comorbilidades.';
+    else if (eossInt === 3) eossNote = 'EOSS 3: Tratamiento agresivo. Priorizar cirugía si candidato. Rehabilitación integral.';
+    else eossNote = 'EOSS 4: Manejo paliativo y calidad de vida. Decisiones compartidas.';
+
+    html += `<div class="alert-box info mt-8"><span class="alert-icon">📊</span><div>${eossNote}</div></div>`;
+  }
+
+  // Comorbidity reminders
+  if (comorbidities.length > 0) {
+    html += '<div class="mt-12 fw-600 text-sm mb-8">⚠️ Consideraciones por comorbilidades:</div>';
+    if (hasDM2) html += '<div class="text-sm text-muted mb-8">• <strong>DM2:</strong> Objetivo HbA1c <7%. Preferir GLP-1RA/tirzepatida. Evitar sulfonilureas/insulina si posible. Considerar cirugía metabólica.</div>';
+    if (comorbidities.includes('hta')) html += '<div class="text-sm text-muted mb-8">• <strong>HTA:</strong> Objetivo <130/80. IECA/ARA-II preferidos. GLP-1RA ↓PAS adicional.</div>';
+    if (comorbidities.includes('dlp')) html += '<div class="text-sm text-muted mb-8">• <strong>Dislipemia:</strong> Estatinas según riesgo CV. Pérdida 5-10% mejora perfil lipídico.</div>';
+    if (comorbidities.includes('sahs')) html += '<div class="text-sm text-muted mb-8">• <strong>SAHS:</strong> CPAP + pérdida peso. Semaglutida mejora IAH. Pérdida ≥10% puede resolver SAHS leve-moderado.</div>';
+    if (hasMASLD) html += '<div class="text-sm text-muted mb-8">• <strong>MASLD:</strong> Calcular FIB-4. Pérdida ≥7% mejora esteatosis, ≥10% puede revertir fibrosis.</div>';
+    if (comorbidities.includes('artro')) html += '<div class="text-sm text-muted mb-8">• <strong>Artrosis:</strong> Cada kg perdido = ↓4kg carga rodilla. Ejercicio adaptado esencial.</div>';
+    if (hasERC) html += '<div class="text-sm text-muted mb-8">• <strong>ERC:</strong> iSGLT2 + GLP-1RA nefroprotectores. Control estricto HTA y DM2.</div>';
+    if (hasCV) html += '<div class="text-sm text-muted mb-8">• <strong>Cardiopatía:</strong> Semaglutida ↓MACE 20% (SELECT). Pérdida peso mejora IC y FA.</div>';
+  }
+
+  document.getElementById('tx-result').innerHTML = html;
+  document.getElementById('tx-result').classList.remove('hidden');
+  document.getElementById('tx-result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ===== CALCULADORA FIB-4 =====
+function calcFib4() {
+  const edad = parseFloat(document.getElementById('fib4-edad').value);
+  const ast = parseFloat(document.getElementById('fib4-ast').value);
+  const alt = parseFloat(document.getElementById('fib4-alt').value);
+  const plaq = parseFloat(document.getElementById('fib4-plaq').value);
+
+  if (!edad || !ast || !alt || !plaq) { alert('Completa todos los campos'); return; }
+
+  const fib4 = (edad * ast) / (plaq * Math.sqrt(alt));
+
+  let cat, color, action;
+  if (fib4 < 1.30) {
+    cat = 'Bajo riesgo de fibrosis avanzada'; color = 'green';
+    action = 'Seguimiento habitual. Repetir FIB-4 en 1-3 años. Mantener tratamiento de la obesidad.';
+  } else if (fib4 <= 2.67) {
+    cat = 'Riesgo indeterminado'; color = 'orange';
+    action = 'Solicitar elastografía hepática (FibroScan®). Si ≥8 kPa: derivar hepatología. Intensificar tratamiento ponderal.';
+  } else {
+    cat = 'Alto riesgo de fibrosis avanzada'; color = 'red';
+    action = 'Derivar a Hepatología. Alta probabilidad de fibrosis significativa/cirrosis. Considerar biopsia hepática. Tratamiento intensivo de la obesidad.';
+  }
+
+  document.getElementById('fib4-result').innerHTML = `
+    <div class="result-box ${color} mt-12">
+      <div class="result-value">${fib4.toFixed(2)}</div>
+      <div class="result-label">${cat}</div>
+      <div class="result-detail" style="margin-top:10px"><strong>Actitud:</strong> ${action}</div>
+    </div>
+    <div class="text-xs text-muted mt-8">Fórmula: (Edad × AST) / (Plaquetas × √ALT) = (${edad} × ${ast}) / (${plaq} × √${alt})</div>
+  `;
+  document.getElementById('fib4-result').classList.remove('hidden');
+}
+
+// ===== PWA SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('GIRO SW registered:', reg.scope))
+      .catch(err => console.log('GIRO SW error:', err));
+  });
+}
+</script>
+</body>
+</html>
